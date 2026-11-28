@@ -64,7 +64,7 @@ export class Evento {
     if (new Set(poltronas).size !== poltronas.length) {
       throw new DadosInvalidosErro("poltrona repetida no pedido");
     }
-    // confere tudo primeiro, so depois marca (tudo ou nada)
+   
     if (poltronas.some((p) => this.#vendidas.includes(p))) {
       throw new PoltronaOcupadaErro("poltrona ja vendida");
     }

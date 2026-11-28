@@ -13,7 +13,7 @@ function comTempoLimite<T>(promessa: Promise<T>, ms: number): Promise<T> {
   const limite = new Promise<never>((_, rejeitar) => {
     timer = setTimeout(() => rejeitar(new Error("tempo esgotado")), ms);
   });
-  // O finally desliga o relogio quando a cobranca termina antes.
+  
   return Promise.race([promessa, limite]).finally(() => clearTimeout(timer));
 }
 
@@ -34,7 +34,7 @@ export class Bilheteria {
   }
 
   async reservar(pedido: Pedido): Promise<Comprovante> {
-    // 1. confere o pedido e procura o evento
+    
     if (!pedido || !Array.isArray(pedido.ingressos) || pedido.ingressos.length === 0) {
       throw new DadosInvalidosErro("pedido sem ingressos");
     }
@@ -43,15 +43,12 @@ export class Bilheteria {
       throw new NaoEncontradoErro("evento nao encontrado");
     }
 
-    // 2. marca as poltronas ANTES do await (sem await ate aqui, nada interrompe)
     const poltronas = pedido.ingressos.map((pessoa) => pessoa.poltrona);
     evento.reservar(poltronas);
 
-    // 3. monta ingressos e total
     const ingressos = montarIngressos(evento.preco, pedido.ingressos, direitoAMeia);
     const total = calcularTotal(ingressos);
 
-    // 4. cobra, com tempo limite; se falhar, devolve as poltronas
     try {
       await comTempoLimite(this.#pagar(total), this.#limitePagamentoMs);
     } catch {
@@ -59,7 +56,6 @@ export class Bilheteria {
       throw new PagamentoErro("pagamento nao aprovado");
     }
 
-    // 5. comprovante
     return {
       reservaId: this.#proximoReservaId++,
       eventoId: evento.id,
